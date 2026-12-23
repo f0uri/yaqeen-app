@@ -1,0 +1,43 @@
+package com.user.yaqeen.data
+
+import android.content.Context
+import com.user.yaqeen.prayer.CalcMethod
+
+object Prefs {
+    private fun prefs(context: Context) =
+        context.getSharedPreferences("yaqeen", Context.MODE_PRIVATE)
+
+    fun method(context: Context): CalcMethod =
+        runCatching { CalcMethod.valueOf(prefs(context).getString("method", "MOROCCO")!!) }
+            .getOrDefault(CalcMethod.MOROCCO)
+    fun setMethod(context: Context, method: CalcMethod) =
+        prefs(context).edit().putString("method", method.name).apply()
+
+    fun hanafiAsr(context: Context) = prefs(context).getBoolean("hanafi_asr", false)
+    fun setHanafiAsr(context: Context, value: Boolean) =
+        prefs(context).edit().putBoolean("hanafi_asr", value).apply()
+
+    fun adhanEnabled(context: Context) = prefs(context).getBoolean("adhan", true)
+    fun setAdhanEnabled(context: Context, value: Boolean) =
+        prefs(context).edit().putBoolean("adhan", value).apply()
+
+    fun darkTheme(context: Context) = prefs(context).getBoolean("dark", false)
+    fun setDarkTheme(context: Context, value: Boolean) =
+        prefs(context).edit().putBoolean("dark", value).apply()
+
+    /** Stored location; defaults to Marrakech until the user grants location. */
+    fun latitude(context: Context) =
+        prefs(context).getFloat("lat", 31.6295f).toDouble()
+    fun longitude(context: Context) =
+        prefs(context).getFloat("lng", -7.9811f).toDouble()
+    fun cityLabel(context: Context) =
+        prefs(context).getString("city", "مراكش") ?: "مراكش"
+    fun setLocation(context: Context, lat: Double, lng: Double, label: String) =
+        prefs(context).edit().putFloat("lat", lat.toFloat())
+            .putFloat("lng", lng.toFloat()).putString("city", label).apply()
+
+    fun lastSurah(context: Context) = prefs(context).getInt("last_surah", 1)
+    fun lastAyah(context: Context) = prefs(context).getInt("last_ayah", 1)
+    fun setLastRead(context: Context, surah: Int, ayah: Int) =
+        prefs(context).edit().putInt("last_surah", surah).putInt("last_ayah", ayah).apply()
+}
