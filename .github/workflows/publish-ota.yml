@@ -1,0 +1,31 @@
+name: Publish OTA v1.0.1
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: yaqeen-debug-apk
+          run-id: 51458530281
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifact
+      - name: Create release with debug APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -R artifact
+          apk=$(find artifact -name '*.apk' | head -n 1)
+          test -n "$apk"
+          cp "$apk" yaqeen.apk
+          ls -l yaqeen.apk
+          if gh release view v1.0.1 --repo f0uri/yaqeen-app >/dev/null 2>&1; then
+            gh release upload v1.0.1 yaqeen.apk --clobber --repo f0uri/yaqeen-app
+          else
+            gh release create v1.0.1 yaqeen.apk --repo f0uri/yaqeen-app --target main --title "يقين 1.0.1" --notes "نفس تصميم المعاينة داخل التطبيق"
+          fi
+          gh release view v1.0.1 --repo f0uri/yaqeen-app --json url,tagName,name,assets
