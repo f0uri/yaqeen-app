@@ -12,8 +12,8 @@ android {
         applicationId = "com.user.yaqeen"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
     }
 
     signingConfigs {
@@ -21,6 +21,7 @@ android {
         if (System.getenv("KEYSTORE_PATH") != null) {
             create("release") {
                 storeFile = file(System.getenv("KEYSTORE_PATH"))
+                storeType = "PKCS12"
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")
