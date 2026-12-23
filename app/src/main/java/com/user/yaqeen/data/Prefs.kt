@@ -38,6 +38,11 @@ object Prefs {
 
     fun lastSurah(context: Context) = prefs(context).getInt("last_surah", 1)
     fun lastAyah(context: Context) = prefs(context).getInt("last_ayah", 1)
+    /** Preview theme name; burgundy is the load default like the preview. */
+    fun theme(context: Context) = prefs(context).getString("theme", "burgundy") ?: "burgundy"
+    fun setTheme(context: Context, value: String) =
+        prefs(context).edit().putString("theme", value).apply()
+
     fun setLastRead(context: Context, surah: Int, ayah: Int) =
         prefs(context).edit().putInt("last_surah", surah).putInt("last_ayah", ayah).apply()
 }
