@@ -24,7 +24,7 @@ object AdhanScheduler {
 
     fun scheduleNext(context: Context) {
         if (!Prefs.adhanEnabled(context)) { cancel(context); return }
-        val zone = ZoneId.systemDefault()
+        val zone = ZoneId.of("Africa/Casablanca")
         val (name, at) = PrayerCalc.next(
             LocalDateTime.now(), Prefs.latitude(context), Prefs.longitude(context),
             zone, Prefs.method(context), Prefs.hanafiAsr(context)
