@@ -460,39 +460,6 @@ private fun HomeScreen(
     var lat by remember { mutableStateOf(Prefs.latitude(context)) }
     var lng by remember { mutableStateOf(Prefs.longitude(context)) }
     var city by remember { mutableStateOf(Prefs.cityLabel(context)) }
-    var accountEmail by remember { mutableStateOf(Prefs.accountEmail(context)) }
-    var accountName by remember { mutableStateOf(Prefs.accountName(context)) }
-    var syncing by remember { mutableStateOf(false) }
-    fun toast(msg: String) = android.widget.Toast.makeText(
-        context, msg, android.widget.Toast.LENGTH_SHORT).show()
-    fun runSync() {
-        if (syncing) return
-        syncing = true
-        scope.launch {
-            val ok = GoogleSync.sync(context)
-            syncing = false
-            if (ok) {
-                onThemeChange(Prefs.theme(context))
-                method = Prefs.method(context); hanafi = Prefs.hanafiAsr(context)
-                adhan = Prefs.adhanEnabled(context); city = Prefs.cityLabel(context)
-                toast("تمت مزامنة تقدمك")
-            } else toast("تعذرت المزامنة، تحقق من الاتصال")
-        }
-    }
-    val signInLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        runCatching {
-            com.google.android.gms.auth.api.signin.GoogleSignIn
-                .getSignedInAccountFromIntent(result.data)
-                .getResult(com.google.android.gms.common.api.ApiException::class.java)
-        }.onSuccess { account ->
-            Prefs.setAccount(context, account.email, account.displayName)
-            accountEmail = account.email; accountName = account.displayName
-            toast("مرحباً بك، جارٍ نقل تقدمك")
-            runSync()
-        }.onFailure { toast("لم يكتمل تسجيل الدخول") }
-    }
     val today = remember(now.toLocalDate(), method, hanafi, lat, lng) {
         PrayerCalc.compute(now.toLocalDate(), lat, lng, zone, method, hanafi)
     }
