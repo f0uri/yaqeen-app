@@ -31,7 +31,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.*
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -176,12 +175,10 @@ private fun YaqeenApp() {
             LocalPalette provides palette,
             androidx.compose.ui.platform.LocalLayoutDirection provides LayoutDirection.Rtl
         ) {
-            SelectionContainer {
-                AppContent(theme = theme, onThemeChange = {
-                    theme = it; Prefs.setTheme(context, it)
-                    Prefs.setDarkTheme(context, it == "night")
-                })
-            }
+            AppContent(theme = theme, onThemeChange = {
+                theme = it; Prefs.setTheme(context, it)
+                Prefs.setDarkTheme(context, it == "night")
+            })
         }
     }
 }
