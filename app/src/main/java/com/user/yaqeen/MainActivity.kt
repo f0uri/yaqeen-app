@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -352,7 +353,10 @@ private fun GlassNavigator(selected: Tab, onTab: (Tab) -> Unit, onSearch: () -> 
     val density = LocalDensity.current
     val tabBounds = remember { mutableStateMapOf<Tab, Pair<Float, Float>>() }
     val bounds = tabBounds[selected]
-    val dropletX by animateFloatAsState(bounds?.first ?: 0f,
+    var capsuleW by remember { mutableFloatStateOf(0f) }
+    val targetX = if (bounds != null && capsuleW > 0f)
+        capsuleW - with(density) { 12.dp.toPx() } - bounds.first - bounds.second else 0f
+    val dropletX by animateFloatAsState(targetX,
         spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow), label = "dropletX")
     val dropletW by animateFloatAsState(bounds?.second ?: 0f,
         spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow), label = "dropletW")
@@ -364,7 +368,8 @@ private fun GlassNavigator(selected: Tab, onTab: (Tab) -> Unit, onSearch: () -> 
         horizontalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         Box(
-            Modifier.weight(1f).height(62.dp)
+            Modifier.weight(1f).height(74.dp)
+                .onSizeChanged { capsuleW = it.width.toFloat() }
                 .shadow(22.dp, RoundedCornerShape(999.dp))
                 .clip(RoundedCornerShape(999.dp))
                 .background(p.glass)
@@ -375,7 +380,7 @@ private fun GlassNavigator(selected: Tab, onTab: (Tab) -> Unit, onSearch: () -> 
                 Box(
                     Modifier.offset { IntOffset(dropletX.roundToInt(), 0) }
                         .width(with(density) { dropletW.toDp() })
-                        .height(50.dp)
+                        .height(62.dp)
                         .shadow(8.dp, RoundedCornerShape(999.dp))
                         .clip(RoundedCornerShape(999.dp))
                         .background(Brush.linearGradient(listOf(
@@ -402,7 +407,7 @@ private fun GlassNavigator(selected: Tab, onTab: (Tab) -> Unit, onSearch: () -> 
                             }
                             .clip(RoundedCornerShape(999.dp))
                             .noIndicationClick { onTab(item) }
-                            .padding(horizontal = 13.dp, vertical = 7.dp),
+                            .padding(horizontal = 13.dp, vertical = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(2.5.dp)
                     ) {
@@ -421,7 +426,7 @@ private fun GlassNavigator(selected: Tab, onTab: (Tab) -> Unit, onSearch: () -> 
             }
         }
         Box(
-            Modifier.size(62.dp)
+            Modifier.size(74.dp)
                 .shadow(22.dp, CircleShape).clip(CircleShape)
                 .background(p.glass)
                 .border(1.dp, p.glassLine, CircleShape)
@@ -448,7 +453,7 @@ private fun HomeScreen(
     val p = LocalPalette.current
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     LaunchedEffect(Unit) { while (true) { now = LocalDateTime.now(); delay(1000) } }
-    val zone = ZoneId.systemDefault()
+    val zone = ZoneId.of("Africa/Casablanca")
     val method = Prefs.method(context)
     val hanafi = Prefs.hanafiAsr(context)
     var lat by remember { mutableStateOf(Prefs.latitude(context)) }
@@ -1614,11 +1619,18 @@ private fun SettingsScreen(
             PreviewCard(Modifier.fillMaxWidth()) {
                 Column {
                     SetRow(Icons.Filled.Widgets, "الويدجت",
-                        "مواقيت وعدّادات على الشاشة الرئيسية", value = "")
+                        "مواقيت وعدّادات على الشاشة الرئيسية", value = "",
+                        onClick = { android.widget.Toast.makeText(context,
+                            "الويدجت قادمة في تحديث قريب", android.widget.Toast.LENGTH_SHORT).show() })
                     SetRow(Icons.Filled.Language, "اللغة", "لغة واجهة التطبيق",
-                        value = "العربية", divider = true)
+                        value = "العربية", divider = true,
+                        onClick = { android.widget.Toast.makeText(context,
+                            "العربية هي لغة التطبيق حالياً", android.widget.Toast.LENGTH_SHORT).show() })
                     SetRow(Icons.Filled.Download, "التنزيلات دون إنترنت",
-                        "القرآن والأذكار داخل التطبيق", value = "داخلي", divider = true)
+                        "القرآن والأذكار داخل التطبيق", value = "داخلي", divider = true,
+                        onClick = { android.widget.Toast.makeText(context,
+                            "القرآن والأذكار محفوظة داخل التطبيق وتعمل دون إنترنت",
+                            android.widget.Toast.LENGTH_SHORT).show() })
                     SetRow(Icons.Filled.SystemUpdate, "التحديثات",
                         "الإصدار ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                         divider = true) {
