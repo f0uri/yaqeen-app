@@ -7,19 +7,34 @@ object Prefs {
     private fun prefs(context: Context) =
         context.getSharedPreferences("yaqeen", Context.MODE_PRIVATE)
 
+    /** Last local progress/settings change, for Drive sync merging. */
+    fun progressUpdatedAt(context: Context) =
+        prefs(context).getLong("progress_updated_at", 0L)
+    fun setProgressUpdatedAt(context: Context, value: Long) =
+        prefs(context).edit().putLong("progress_updated_at", value).apply()
+    private fun touch(context: Context) =
+        setProgressUpdatedAt(context, System.currentTimeMillis())
+
+    /** Signed-in Google account (null = guest). Progress itself stays local. */
+    fun accountEmail(context: Context) = prefs(context).getString("account_email", null)
+    fun accountName(context: Context) = prefs(context).getString("account_name", null)
+    fun setAccount(context: Context, email: String?, name: String?) =
+        prefs(context).edit().putString("account_email", email)
+            .putString("account_name", name).apply()
+
     fun method(context: Context): CalcMethod =
         runCatching { CalcMethod.valueOf(prefs(context).getString("method", "MOROCCO")!!) }
             .getOrDefault(CalcMethod.MOROCCO)
     fun setMethod(context: Context, method: CalcMethod) =
-        prefs(context).edit().putString("method", method.name).apply()
+        prefs(context).edit().putString("method", method.name).apply().also { touch(context) }
 
     fun hanafiAsr(context: Context) = prefs(context).getBoolean("hanafi_asr", false)
     fun setHanafiAsr(context: Context, value: Boolean) =
-        prefs(context).edit().putBoolean("hanafi_asr", value).apply()
+        prefs(context).edit().putBoolean("hanafi_asr", value).apply().also { touch(context) }
 
     fun adhanEnabled(context: Context) = prefs(context).getBoolean("adhan", true)
     fun setAdhanEnabled(context: Context, value: Boolean) =
-        prefs(context).edit().putBoolean("adhan", value).apply()
+        prefs(context).edit().putBoolean("adhan", value).apply().also { touch(context) }
 
     fun darkTheme(context: Context) = prefs(context).getBoolean("dark", false)
     fun setDarkTheme(context: Context, value: Boolean) =
@@ -41,8 +56,8 @@ object Prefs {
     /** Preview theme name; burgundy is the load default like the preview. */
     fun theme(context: Context) = prefs(context).getString("theme", "burgundy") ?: "burgundy"
     fun setTheme(context: Context, value: String) =
-        prefs(context).edit().putString("theme", value).apply()
+        prefs(context).edit().putString("theme", value).apply().also { touch(context) }
 
     fun setLastRead(context: Context, surah: Int, ayah: Int) =
-        prefs(context).edit().putInt("last_surah", surah).putInt("last_ayah", ayah).apply()
+        prefs(context).edit().putInt("last_surah", surah).putInt("last_ayah", ayah).apply().also { touch(context) }
 }
