@@ -1,5 +1,3 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-
 package com.user.yaqeen
 
 import android.Manifest
@@ -1815,7 +1813,6 @@ private fun SettingsScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchSheet(
     surahs: List<Surah>, athkar: List<AthkarCategory>,
@@ -1823,9 +1820,9 @@ private fun SearchSheet(
 ) {
     val p = LocalPalette.current
     var query by remember { mutableStateOf("") }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = p.bg,
-        shape = RoundedCornerShape(topStart = 38.dp, topEnd = 38.dp)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 28.dp)) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(38.dp))
+            .background(p.bg).padding(horizontal = 22.dp, vertical = 24.dp)) {
             Text("بحث", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = p.ink)
             Text("ابحث في السور وأبواب حصن المسلم", color = p.muted, fontSize = 13.5.sp,
                 fontWeight = FontWeight.SemiBold, lineHeight = 23.sp,
