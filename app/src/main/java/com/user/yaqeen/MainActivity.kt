@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.*
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -175,10 +176,12 @@ private fun YaqeenApp() {
             LocalPalette provides palette,
             androidx.compose.ui.platform.LocalLayoutDirection provides LayoutDirection.Rtl
         ) {
-            AppContent(theme = theme, onThemeChange = {
-                theme = it; Prefs.setTheme(context, it)
-                Prefs.setDarkTheme(context, it == "night")
-            })
+            SelectionContainer {
+                AppContent(theme = theme, onThemeChange = {
+                    theme = it; Prefs.setTheme(context, it)
+                    Prefs.setDarkTheme(context, it == "night")
+                })
+            }
         }
     }
 }
@@ -364,25 +367,18 @@ private fun GlassNavigator(selected: Tab, onTab: (Tab) -> Unit, onSearch: () -> 
         horizontalArrangement = Arrangement.spacedBy(11.dp)
     ) {
         Box(
-            Modifier.weight(1f)
+            Modifier.weight(1f).height(62.dp)
                 .shadow(22.dp, RoundedCornerShape(999.dp))
                 .clip(RoundedCornerShape(999.dp))
                 .background(p.glass)
                 .border(1.dp, p.glassLine, RoundedCornerShape(999.dp))
                 .padding(6.dp)
         ) {
-            Box(Modifier.matchParentSize().graphicsLayer {
-                if (Build.VERSION.SDK_INT >= 31) {
-                    renderEffect = android.graphics.RenderEffect.createBlurEffect(
-                        22f, 22f, android.graphics.Shader.TileMode.CLAMP
-                    ).asComposeRenderEffect()
-                }
-            })
             if (dropletW > 0f) {
                 Box(
                     Modifier.offset { IntOffset(dropletX.roundToInt(), 0) }
                         .width(with(density) { dropletW.toDp() })
-                        .fillMaxHeight()
+                        .height(50.dp)
                         .shadow(8.dp, RoundedCornerShape(999.dp))
                         .clip(RoundedCornerShape(999.dp))
                         .background(Brush.linearGradient(listOf(
